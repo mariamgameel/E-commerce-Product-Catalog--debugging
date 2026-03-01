@@ -1,0 +1,29 @@
+const Product = require("../models/Product");
+
+const createProduct = async (req, res) => {        // Changed .then to async/await
+  try {
+    const { name, price } = req.body;
+    if (!name || !price) {
+      return res.status(400).json({ msg: "Missing Data" });    // Added return
+    }
+    const product = await Product.create({ name, price});
+    res.status(201).json({ msg: "Product Created", data: product });
+  } catch (error) {
+    console.log(error);
+    return res.status(500).json({ msg: "Server Error" });
+  }  
+};
+
+const getAllProducts = async (req, res) => {
+  try {
+    const limit = parseInt(req.query.limit) || "10";       // Added parseInt
+
+    const products = await Product.find().limit(limit);
+    res.status(200).json({ msg: "Products fetched", data: products });
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({ msg: "Server Error" });
+  }
+};
+
+module.exports = { createProduct, getAllProducts };
